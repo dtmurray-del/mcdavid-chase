@@ -363,6 +363,15 @@ html{scroll-padding-top:62px}
 .xlegend p{margin:0}
 .xchip{font-style:normal;display:inline-block;font:700 10px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:99px;border:1px dashed rgba(127,212,255,.45);color:#7fd4ff;margin-right:6px}
 @media(max-width:720px){.xnav{margin-left:-14px;margin-right:-14px;padding:0 14px}.chap{margin-top:60px}html{scroll-padding-top:56px}}
+
+/* ---------- back to top ---------- */
+.totop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:2px solid var(--orange);background:rgba(2,15,35,.92);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s,background .15s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--orange)}
+.totop:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.totop{width:44px;height:44px;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.totop{transition:none}}
 </style>
 </head>
 <body>
@@ -1625,6 +1634,14 @@ function init(){
 }
 try{init()}catch(err){console.error("analytics sections failed to start",err)}
 
+})();
+</script>
+<button type="button" class="totop" id="toTop" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function(){var b=document.getElementById("toTop");if(!b)return;var t=false;
+function u(){t=false;b.classList.toggle("show",(window.pageYOffset||document.documentElement.scrollTop)>600)}
+addEventListener("scroll",function(){if(!t){t=true;requestAnimationFrame(u)}},{passive:true});u();
+b.addEventListener("click",function(){var r=matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:r?"auto":"smooth"});b.blur()});
 })();
 </script>
 </body>
