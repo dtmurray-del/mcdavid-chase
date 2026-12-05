@@ -20,17 +20,20 @@ const ALLOWED = [
   { re: /^gamecenter\/\d+\/play-by-play$/, ttl: () => 300 },
   // NHL EDGE tracking data (skating speed, zone time). Read-only; the site does not show these yet.
   { re: /^edge\/skater-(detail|skating-speed-detail|zone-time|shot-speed-detail|skating-distance-detail)\/\d+\/now$/, ttl: () => 3600 },
+  // League points leaders (for the scoring-race card). Only this one query string is allowed.
+  { re: /^skater-stats-leaders\/current$/, search: /^\?categories=points&limit=\d{1,2}$/, ttl: () => 300 },
   { re: /^club-schedule-season\/[A-Z]{3}\/now$/, ttl: () => 300 },
 ];
 
-async function proxy(path) {
+async function proxy(path, search = "") {
   const rule = ALLOWED.find((r) => r.re.test(path));
   if (!rule) return new Response("Not found", { status: 404 });
+  if (rule.search && !rule.search.test(search)) return new Response("Not found", { status: 404 });
 
   const ttl = rule.ttl(path);
   let upstream;
   try {
-    upstream = await fetch(UPSTREAM + path, {
+    upstream = await fetch(UPSTREAM + path + (rule.search ? search : ""), {
       headers: { accept: "application/json" },
       cf: { cacheTtl: ttl, cacheEverything: true },
     });
@@ -62,7 +65,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith(PREFIX)) {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
-      return proxy(decodeURIComponent(url.pathname.slice(PREFIX.length)));
+      return proxy(decodeURIComponent(url.pathname.slice(PREFIX.length)), url.search);
     }
     return env.ASSETS.fetch(request);
   },
