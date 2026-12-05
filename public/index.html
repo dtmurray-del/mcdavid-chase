@@ -413,7 +413,6 @@ html{scroll-padding-top:62px}
 
 <nav class="xnav" id="xnav" aria-label="Sections"><a href="#s1"><i>01</i>The Chase</a><a href="#s2"><i>02</i>Analytics Lab</a><a href="#s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4"><i>04</i>Record Watch</a><a href="#s5"><i>05</i>The Fun Zone</a><a href="#s6"><i>06</i>Historical Greatness</a></nav>
 <div class="xm" id="xm"><button type="button" class="xm-btn" id="xmBtn" aria-expanded="false" aria-controls="xmPanel" aria-label="Open section menu"><span class="xm-cur"><i id="xmNum">01</i><b id="xmName">The Chase</b></span><span class="xm-ico" aria-hidden="true"><u></u><u></u><u></u></span></button><div class="xm-panel" id="xmPanel" hidden><a href="#s1" data-s="s1"><i>01</i>The Chase</a><a href="#s2" data-s="s2"><i>02</i>Analytics Lab</a><a href="#s3" data-s="s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4" data-s="s4"><i>04</i>Record Watch</a><a href="#s5" data-s="s5"><i>05</i>The Fun Zone</a><a href="#s6" data-s="s6"><i>06</i>Historical Greatness</a><a href="#" data-top class="xm-top"><i>↑</i>Back to top</a></div></div>
-<div id="s1"></div>
 <section id="gameBanner" class="gb" hidden aria-label="Edmonton Oilers game"></section>
 <pre id="gbDebug" class="gb-dbg" hidden></pre>
 
@@ -445,6 +444,7 @@ html{scroll-padding-top:62px}
   </div>
 </section>
 
+<div class="chap" id="s1" style="margin-top:34px"><span>01</span><h2>The Chase</h2><p>The scoreboard, the face-off and McDavid's pace against Gretzky's 215</p></div>
 <section class="section" aria-labelledby="h-face">
   <div class="sh"><h2 id="h-face">The Face-Off</h2><p>Gretzky's final line vs McDavid's season so far</p></div>
   <div class="faceoff">
@@ -482,7 +482,43 @@ html{scroll-padding-top:62px}
   </div>
 </section>
 
-<div class="xh" data-x="x1"></div><section class="section" aria-labelledby="h-chart">
+<div class="xh" data-x="x1"></div>
+<div class="chap" id="s2"><span>02</span><h2>The Analytics Lab</h2><p>Scoring breakdown and performance analytics</p></div><div class="xh" data-x="x2"></div>
+<div class="xh" data-x="x2b"></div><div class="chap" id="s3"><span>03</span><h2>McDavid vs. Gretzky</h2><p>Matched by game number, not calendar date</p></div><section class="section" aria-labelledby="h-h2h">
+  <div class="sh"><h2 id="h-h2h">McJesus vs. The Great One</h2><p>Matched by game number, not calendar date</p></div>
+  <div class="warn" id="gWarn"></div>
+  <p class="note">Each row lines up McDavid's game number with Gretzky's same game from 1985–86. Totals show who was ahead after that game.</p>
+  <div class="card table-card"><div class="ts"><table class="ct">
+    <thead><tr><th rowspan="2">Game</th><th class="gm" colspan="4">Connor McDavid · 2026–27</th><th class="gg" colspan="4">Wayne Gretzky · 1985–86</th><th rowspan="2">McDavid<br>lead / trail</th></tr>
+    <tr><th>Date</th><th>Opp.</th><th>G-A-P</th><th>Total</th><th>Date</th><th>Opp.</th><th>G-A-P</th><th>Total</th></tr></thead>
+    <tbody id="compareLog"><tr class="empty"><td colspan="10">Loading the head-to-head game log…</td></tr></tbody></table></div></div>
+</section>
+
+<section class="section" aria-labelledby="h-dist">
+  <div class="sh"><h2 id="h-dist">Multi-Point Games</h2>
+    <div class="seg" id="distSeg" role="group" aria-label="Comparison range"><button type="button" data-m="matched" class="on" aria-pressed="true" id="segMatched">Same games played</button><button type="button" data-m="full" aria-pressed="false">Gretzky full season</button></div>
+  </div>
+  <div class="card dist-card" id="dist"><div class="dn">Loading game log…</div></div>
+</section>
+
+<div class="xh" data-x="x3"></div><section class="section" aria-labelledby="h-log">
+  <div class="sh"><h2 id="h-log">Every Shift In The Chase</h2><p id="tableCount">Game log</p></div>
+  <div class="card table-card"><div class="ts"><table>
+    <thead><tr><th>Game</th><th>Date</th><th>Opponent</th><th>Goals</th><th>Assists</th><th>Points</th><th>Total</th></tr></thead>
+    <tbody id="log"><tr class="empty"><td colspan="7">Waiting for NHL game log…</td></tr></tbody></table></div></div>
+</section>
+
+
+<div class="chap" id="s4"><span>04</span><h2>Record Watch</h2><p>Required scoring rate, milestones and the pressure meter</p></div><section class="section" aria-labelledby="h-pace">
+  <div class="sh"><h2 id="h-pace">Record Math</h2><p id="requiredRate">Loading required scoring rate…</p></div>
+  <div class="grid3">
+    <div class="card scn"><span class="tag">To tie · 215</span><div class="label">Points needed</div><div class="value" id="needTie">—</div><div class="hint" id="needTieHint">&nbsp;</div></div>
+    <div class="card scn hl"><span class="tag">To break · 216</span><div class="label">Points needed</div><div class="value o" id="needed">—</div><div class="hint" id="needBreakHint">&nbsp;</div></div>
+    <div class="card scn"><span class="tag">Last 10 games</span><div class="label">Pace over a full season</div><div class="value" id="last10">—</div><div class="hint" id="last10Hint">&nbsp;</div></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-chart">
   <div class="sh"><h2 id="h-chart">Pace Chart</h2><p>Cumulative points by game number · hover or touch for detail</p></div>
   <div class="card chart-card">
     <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Cumulative points chart comparing McDavid with Gretzky's 1985-86 season"></canvas><div class="tip" id="tip"></div></div>
@@ -495,51 +531,18 @@ html{scroll-padding-top:62px}
   </div>
 </section>
 
-<div class="chap" id="s2"><span>02</span><h2>The Analytics Lab</h2><p>Scoring breakdown and performance analytics</p></div><div class="xh" data-x="x2"></div><section class="section" aria-labelledby="h-dist">
-  <div class="sh"><h2 id="h-dist">Multi-Point Games</h2>
-    <div class="seg" id="distSeg" role="group" aria-label="Comparison range"><button type="button" data-m="matched" class="on" aria-pressed="true" id="segMatched">Same games played</button><button type="button" data-m="full" aria-pressed="false">Gretzky full season</button></div>
-  </div>
-  <div class="card dist-card" id="dist"><div class="dn">Loading game log…</div></div>
-</section>
-
-<div class="xh" data-x="x2b"></div><div class="chap" id="s3"><span>03</span><h2>McDavid vs. Gretzky</h2><p>Matched by game number, not calendar date</p></div><section class="section" aria-labelledby="h-h2h">
-  <div class="sh"><h2 id="h-h2h">McJesus vs. The Great One</h2><p>Matched by game number, not calendar date</p></div>
-  <div class="warn" id="gWarn"></div>
-  <p class="note">Each row lines up McDavid's game number with Gretzky's same game from 1985–86. Totals show who was ahead after that game.</p>
-  <div class="card table-card"><div class="ts"><table class="ct">
-    <thead><tr><th rowspan="2">Game</th><th class="gm" colspan="4">Connor McDavid · 2026–27</th><th class="gg" colspan="4">Wayne Gretzky · 1985–86</th><th rowspan="2">McDavid<br>lead / trail</th></tr>
-    <tr><th>Date</th><th>Opp.</th><th>G-A-P</th><th>Total</th><th>Date</th><th>Opp.</th><th>G-A-P</th><th>Total</th></tr></thead>
-    <tbody id="compareLog"><tr class="empty"><td colspan="10">Loading the head-to-head game log…</td></tr></tbody></table></div></div>
-</section>
-
-<div class="xh" data-x="x3"></div><section class="section" aria-labelledby="h-log">
-  <div class="sh"><h2 id="h-log">Every Shift In The Chase</h2><p id="tableCount">Game log</p></div>
-  <div class="card table-card"><div class="ts"><table>
-    <thead><tr><th>Game</th><th>Date</th><th>Opponent</th><th>Goals</th><th>Assists</th><th>Points</th><th>Total</th></tr></thead>
-    <tbody id="log"><tr class="empty"><td colspan="7">Waiting for NHL game log…</td></tr></tbody></table></div></div>
-</section>
-
-<section class="section" aria-labelledby="h-lg">
-  <div class="sh"><h2 id="h-lg">Career vs. The League</h2><p>Tap a team to open McDavid's regular-season career numbers against them</p></div>
-  <div class="lg-bar"><div class="lg-hint" id="lgHint"></div><div class="seg" id="lgSort"><button class="on" data-s="az" type="button">A–Z</button><button data-s="pts" type="button">Most points</button><button data-s="ppg" type="button">Points per game</button></div></div>
-  <div class="lg-grid" id="lgGrid"><div class="lg-msg">Loading career numbers…</div></div>
-</section>
-
-<div class="chap" id="s4"><span>04</span><h2>Record Watch</h2><p>Required scoring rate, milestones and the pressure meter</p></div><section class="section" aria-labelledby="h-pace">
-  <div class="sh"><h2 id="h-pace">Record Math</h2><p id="requiredRate">Loading required scoring rate…</p></div>
-  <div class="grid3">
-    <div class="card scn"><span class="tag">To tie · 215</span><div class="label">Points needed</div><div class="value" id="needTie">—</div><div class="hint" id="needTieHint">&nbsp;</div></div>
-    <div class="card scn hl"><span class="tag">To break · 216</span><div class="label">Points needed</div><div class="value o" id="needed">—</div><div class="hint" id="needBreakHint">&nbsp;</div></div>
-    <div class="card scn"><span class="tag">Last 10 games</span><div class="label">Pace over a full season</div><div class="value" id="last10">—</div><div class="hint" id="last10Hint">&nbsp;</div></div>
-  </div>
-</section>
-
 <section class="section" aria-labelledby="h-ms">
   <div class="sh"><h2 id="h-ms">Milestones</h2><p>Reached or projected at the current rate</p></div>
   <div class="ms" id="milestones"></div>
 </section>
 
-<div class="xh" data-x="x4"></div><div class="chap" id="s5"><span>05</span><h2>The Fun Zone</h2><p>Hat tricks, streaks, big nights and the odd numbers</p></div><div class="xh" data-x="x5"></div><div class="chap" id="s6"><span>06</span><h2>Historical Greatness</h2><p>Gretzky's four 200-point seasons, the career comparison and the all-time list</p></div><div class="xh" data-x="x6"></div><div class="xlegend"><b>How to read the data labels</b><div><span><i class="xchip">Reference</i> fixed historical figures from public NHL records</span><span><i class="xchip">Play-by-play</i> needs official play-by-play, shown as unavailable until connected</span><span><i class="xchip">EDGE</i> NHL EDGE tracking data, not connected yet</span><span><i class="xchip">Saved copy</i> the last good numbers, shown when the NHL feed is down</span></div><p>Everything else is calculated live from the NHL game logs and refreshed every 5 minutes. Nothing is estimated or made up.</p></div>
+<div class="xh" data-x="x4"></div><div class="chap" id="s5"><span>05</span><h2>The Fun Zone</h2><p>Hat tricks, streaks, big nights and the odd numbers</p></div><div class="xh" data-x="x5"></div><div class="chap" id="s6"><span>06</span><h2>Historical Greatness</h2><p>Gretzky's four 200-point seasons, the career comparison and the all-time list</p></div><div class="xh" data-x="x6"></div>
+<section class="section" aria-labelledby="h-lg">
+  <div class="sh"><h2 id="h-lg">Career vs. The League</h2><p>Tap a team to open McDavid's regular-season career numbers against them</p></div>
+  <div class="lg-bar"><div class="lg-hint" id="lgHint"></div><div class="seg" id="lgSort"><button class="on" data-s="az" type="button">A–Z</button><button data-s="pts" type="button">Most points</button><button data-s="ppg" type="button">Points per game</button></div></div>
+  <div class="lg-grid" id="lgGrid"><div class="lg-msg">Loading career numbers…</div></div>
+</section>
+<div class="xlegend"><b>How to read the data labels</b><div><span><i class="xchip">Reference</i> fixed historical figures from public NHL records</span><span><i class="xchip">Play-by-play</i> needs official play-by-play, shown as unavailable until connected</span><span><i class="xchip">EDGE</i> NHL EDGE tracking data, not connected yet</span><span><i class="xchip">Saved copy</i> the last good numbers, shown when the NHL feed is down</span></div><p>Everything else is calculated live from the NHL game logs and refreshed every 5 minutes. Nothing is estimated or made up.</p></div>
 <div class="warn" id="error" role="status"></div>
 
 <footer class="footer">
@@ -1528,10 +1531,7 @@ function rAdvanced(m){
   let ppa=m.mc.length&&m.mc.every(r=>has(r.ppp)&&has(r.ppg))?sum(m.mc,r=>r.ppp)-sum(m.mc,r=>r.ppg):null;if(ppa!==null&&ppa<0)ppa=null; // a negative count means the feed is inconsistent, so show nothing
   const tgN=m.tgOK?sum(m.mc,r=>r.tg):0;
   $("#advGrid").innerHTML=
-   `<div class="card"><div class="cardhead"><div><h4>Speed demon</h4><p class="why">Skating speed and bursts</p></div>${chip("edge")}</div>
-     <div class="pds"><div class="tile mute"><b>—</b><small>Top speed</small></div><div class="tile mute"><b>—</b><small>Bursts 20+ mph</small></div><div class="tile mute"><b>—</b><small>Bursts 22+ mph</small></div></div>
-     <p class="note">Needs the NHL EDGE skating-speed feed, which isn't connected yet. Rush goals aren't published anywhere official, so there is no rush-goal number on this site.</p></div>`+
-   `<div class="card"><div class="cardhead"><div><h4>Playmaking masterclass</h4><p class="why">How the assists get made</p></div>${pbChip(pb)}</div>
+      `<div class="card"><div class="cardhead"><div><h4>Playmaking masterclass</h4><p class="why">How the assists get made</p></div>${pbChip(pb)}</div>
      <div class="pds"><div class="tile ${ppa===null?"mute":"hi"}"><b>${ppa===null?"—":ppa}</b><small>Power-play assists</small></div><div class="tile ${hv?"":"mute"}"><b>${hv?pb.a1:"—"}</b><small>Primary</small></div><div class="tile ${hv?"":"mute"}"><b>${hv?pb.a2:"—"}</b><small>Secondary</small></div><div class="tile mute"><b>—</b><small>Passes to shots</small></div></div>
      <p class="note">Power-play assists come straight from the game log${ppa===null?" (not in this feed)":""}. Primary and secondary assists come from the official play-by-play. ${pbNote(pb)} Passes leading to shots have no public source, so that tile stays blank.</p></div>`+
    (()=>{
