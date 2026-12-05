@@ -372,6 +372,31 @@ html{scroll-padding-top:62px}
 .totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:720px){.totop{width:44px;height:44px;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.totop{transition:none}}
+
+/* ---------- mobile section menu ---------- */
+.xm{display:none}
+@media(max-width:720px){
+ .xnav{display:none}
+ .xm{display:block;position:sticky;top:0;z-index:50;margin:-6px -14px 14px;background:rgba(2,15,35,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ .xm-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;height:50px;background:none;border:0;color:#fff;cursor:pointer;font-family:var(--display);text-align:left;border-radius:0}
+ .xm-cur{display:flex;align-items:baseline;gap:10px;min-width:0}
+ .xm-cur i{font-style:normal;font-weight:800;font-size:15px;letter-spacing:.14em;color:var(--orange)}
+ .xm-cur b{font-weight:800;font-size:19px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .xm-ico{position:relative;flex:none;width:26px;height:18px}
+ .xm-ico u{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s,top .2s}
+ .xm-ico u:nth-child(1){top:0}.xm-ico u:nth-child(2){top:7.5px}.xm-ico u:nth-child(3){top:15px}
+ .xm-btn[aria-expanded=true] .xm-ico u:nth-child(1){top:7.5px;transform:rotate(45deg)}
+ .xm-btn[aria-expanded=true] .xm-ico u:nth-child(2){opacity:0}
+ .xm-btn[aria-expanded=true] .xm-ico u:nth-child(3){top:7.5px;transform:rotate(-45deg)}
+ .xm-btn:focus-visible{outline:3px solid var(--ice);outline-offset:-3px}
+ .xm-panel{position:absolute;left:0;right:0;top:100%;background:#041E42;border-bottom:2px solid var(--orange);box-shadow:0 18px 30px rgba(0,0,0,.55);padding:6px 0 8px;max-height:calc(100vh - 60px);overflow-y:auto}
+ .xm-panel[hidden]{display:none}
+ .xm-panel a{display:flex;align-items:baseline;gap:12px;padding:15px 18px;color:var(--ice);text-decoration:none;font:800 19px/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase;border-left:4px solid transparent}
+ .xm-panel a i{font-style:normal;color:var(--orange);font-size:15px;letter-spacing:.14em;min-width:26px}
+ .xm-panel a:active,.xm-panel a:hover{background:rgba(255,255,255,.06)}
+ .xm-panel a.on{color:#fff;border-left-color:var(--orange);background:rgba(255,76,0,.12)}
+ .xm-panel .xm-top{margin-top:4px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -387,6 +412,7 @@ html{scroll-padding-top:62px}
 </header>
 
 <nav class="xnav" id="xnav" aria-label="Sections"><a href="#s1"><i>01</i>The Chase</a><a href="#s2"><i>02</i>Analytics Lab</a><a href="#s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4"><i>04</i>Record Watch</a><a href="#s5"><i>05</i>The Fun Zone</a><a href="#s6"><i>06</i>Historical Greatness</a></nav>
+<div class="xm" id="xm"><button type="button" class="xm-btn" id="xmBtn" aria-expanded="false" aria-controls="xmPanel" aria-label="Open section menu"><span class="xm-cur"><i id="xmNum">01</i><b id="xmName">The Chase</b></span><span class="xm-ico" aria-hidden="true"><u></u><u></u><u></u></span></button><div class="xm-panel" id="xmPanel" hidden><a href="#s1" data-s="s1"><i>01</i>The Chase</a><a href="#s2" data-s="s2"><i>02</i>Analytics Lab</a><a href="#s3" data-s="s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4" data-s="s4"><i>04</i>Record Watch</a><a href="#s5" data-s="s5"><i>05</i>The Fun Zone</a><a href="#s6" data-s="s6"><i>06</i>Historical Greatness</a><a href="#" data-top class="xm-top"><i>↑</i>Back to top</a></div></div>
 <div id="s1"></div>
 <section id="gameBanner" class="gb" hidden aria-label="Edmonton Oilers game"></section>
 <pre id="gbDebug" class="gb-dbg" hidden></pre>
@@ -1642,6 +1668,24 @@ try{init()}catch(err){console.error("analytics sections failed to start",err)}
 function u(){t=false;b.classList.toggle("show",(window.pageYOffset||document.documentElement.scrollTop)>600)}
 addEventListener("scroll",function(){if(!t){t=true;requestAnimationFrame(u)}},{passive:true});u();
 b.addEventListener("click",function(){var r=matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:r?"auto":"smooth"});b.blur()});
+})();
+</script>
+<script>
+(function(){var m=document.getElementById("xm");if(!m)return;
+var btn=document.getElementById("xmBtn"),pan=document.getElementById("xmPanel"),num=document.getElementById("xmNum"),nm=document.getElementById("xmName");
+var links=[].slice.call(pan.querySelectorAll("a[data-s]"));
+function open(o){btn.setAttribute("aria-expanded",o);btn.setAttribute("aria-label",o?"Close section menu":"Open section menu");if(o)pan.removeAttribute("hidden");else pan.setAttribute("hidden","")}
+function isOpen(){return btn.getAttribute("aria-expanded")==="true"}
+btn.addEventListener("click",function(){open(!isOpen())});
+pan.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;open(false);
+ if(a.hasAttribute("data-top")){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
+document.addEventListener("pointerdown",function(e){if(isOpen()&&!m.contains(e.target))open(false)});
+addEventListener("keydown",function(e){if(e.key==="Escape"&&isOpen()){open(false);btn.focus()}});
+addEventListener("resize",function(){if(innerWidth>720&&isOpen())open(false)});
+var tick=false;
+function spy(){tick=false;var cur=links[0];links.forEach(function(a){var e=document.getElementById(a.dataset.s);if(e&&e.getBoundingClientRect().top<=140)cur=a});
+ links.forEach(function(a){a.classList.toggle("on",a===cur)});num.textContent=cur.querySelector("i").textContent;nm.textContent=cur.textContent.replace(cur.querySelector("i").textContent,"")}
+addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});spy();
 })();
 </script>
 </body>
