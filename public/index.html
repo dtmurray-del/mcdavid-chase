@@ -315,7 +315,10 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .mcd.hot{border-color:var(--orange);background:linear-gradient(160deg,rgba(255,76,0,.3),rgba(255,76,0,.06))}
 .mcd.pop{animation:gbpop 1.2s ease-out 2}
 @keyframes gbpop{40%{transform:scale(1.06);box-shadow:0 0 36px rgba(255,76,0,.7)}}
-.gb-goals{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;min-width:0}
+.gb-gwrap{min-width:0}
+.gb-gh{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.gb-goals{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:6px;font-size:13px;min-width:0;max-height:232px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,76,0,.65) transparent}
+.gb-goals::-webkit-scrollbar{width:6px}.gb-goals::-webkit-scrollbar-thumb{background:rgba(255,76,0,.65);border-radius:6px}
 .gb-goals li{display:grid;grid-template-columns:44px minmax(0,auto) 1fr auto;gap:10px;align-items:baseline;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.04)}
 .gb-goals li.e{background:rgba(255,76,0,.12)}
 .gb-goals em{font-style:normal;font:800 14px/1 var(--display);letter-spacing:.08em;color:var(--ice)}
@@ -839,7 +842,7 @@ const tn=o=>o==null?"":typeof o==="object"?(o.default||""):String(o);
 const ord=n=>["","1ST","2ND","3RD"][n]||(n?n+"TH":"");
 const clockTxt=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const gb={id:null,edm:null,pts:null,state:null,game:null,goalUntil:0,mcdUntil:0,done:{},ok:0};
-let gbTimer;
+let gbTimer,prevScore=null;
 
 async function fetchLive(urls,log){ // live scores must never come from a stale cache, so no saved-copy fallback here
   for(const url of urls){
@@ -860,8 +863,12 @@ function pickEdm(data){
   const list=((data&&data.games)||[]).filter(g=>[g.homeTeam,g.awayTeam].some(t=>t&&t.abbrev===TEAM));
   const now=Date.now(),start=g=>new Date(g.startTimeUTC).getTime();
   const live=list.find(g=>LIVE_S.includes(g.gameState));if(live)return live;
-  const pre=list.filter(g=>PRE_S.includes(g.gameState)&&start(g)-now<12*36e5).sort((a,b)=>start(a)-start(b))[0];if(pre)return pre;
-  return list.filter(g=>FIN_S.includes(g.gameState)&&now-start(g)>0&&now-start(g)<7*36e5).sort((a,b)=>start(b)-start(a))[0]||null;
+  const pre=list.filter(g=>PRE_S.includes(g.gameState)&&start(g)-now<12*36e5).sort((a,b)=>start(a)-start(b))[0];
+  // a finished game stays up until noon (local time) the day after it was played; a live game always wins
+  const noonAfter=g=>{const d=new Date(g.startTimeUTC);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12,0,0).getTime()};
+  const fin=list.filter(g=>FIN_S.includes(g.gameState)&&now>start(g)&&now<noonAfter(g)).sort((a,b)=>start(b)-start(a))[0];
+  if(fin&&!(pre&&start(pre)<noonAfter(fin)))return fin; // a game that starts before the cutoff (a matinee) replaces it early
+  return pre||null;
 }
 function mcdTonight(g){
   let G=0,A=0;
@@ -983,15 +990,17 @@ function renderBanner(){
     sog=`<div class="gb-sog"><span>${as_}</span><div class="split"><i class="${a.abbrev===TEAM?"e":"o"}" style="flex:${as_||.0001}"></i><i class="${h.abbrev===TEAM?"e":"o"}" style="flex:${hs_||.0001}"></i></div><span>${hs_}</span></div><div class="gb-sogl">Shots on goal</div>`;
   }
   if(!pre){
-    const gl=(g.goals||[]).slice(-4).reverse();
-    foot=`<div class="gb-foot"><div class="mcd${m.P?" hot":""}${Date.now()<gb.mcdUntil?" pop":""}"><span class="n">97</span><div><small>McDavid tonight</small><strong>${m.P} PT${m.P===1?"":"S"}</strong></div><span class="ga">${m.G}G · ${m.A}A</span></div>${gl.length?`<ol class="gb-goals">${gl.map(goalLi).join("")}</ol>`:`<div class="gb-none">${live?"No goals yet. Puck's dropped.":"Scoreless."}</div>`}</div>`;
+    const gl=(g.goals||[]).slice().reverse(); // every goal, newest first
+    foot=`<div class="gb-foot"><div class="mcd${m.P?" hot":""}${Date.now()<gb.mcdUntil?" pop":""}"><span class="n">97</span><div><small>McDavid ${!live&&new Date(g.startTimeUTC).toDateString()!==new Date().toDateString()?"last night":"tonight"}</small><strong>${m.P} PT${m.P===1?"":"S"}</strong></div><span class="ga">${m.G}G · ${m.A}A</span></div>${gl.length?`<div class="gb-gwrap"><div class="gb-gh">Goals · ${gl.length}${gl.length>4?" · scroll for all":""}</div><ol class="gb-goals">${gl.map(goalLi).join("")}</ol></div>`:`<div class="gb-none">${live?"No goals yet. Puck's dropped.":"Scoreless."}</div>`}</div>`;
   }else if(games.length){
     const t=games[games.length-1].total,n=games.length;
     foot=`<div class="gb-foot"><div class="mcd"><span class="n">97</span><div><small>McDavid coming in with</small><strong>${t} PTS</strong></div><span class="ga">${n} GP · ${(t/n).toFixed(2)} P/G</span></div><div class="gb-none">${t>=CFG.BREAK?"Record already broken.":`${CFG.BREAK-t} points to break Gretzky's record.`}</div></div>`;
   }
   const venue=tn(g.venue);
+  const oldGl=GB.querySelector(".gb-goals"),oldTop=oldGl?oldGl.scrollTop:0;
   GB.className=`gb is-${kind}${Date.now()<gb.goalUntil?" goal":""}`;GB.hidden=false;
-  GB.innerHTML=`<div class="gb-goal" aria-hidden="true"><b>GOAL · OILERS</b></div><div class="gb-in"><div class="gb-top">${pill}<span class="gb-ctx">${esc(venue)}${venue?" · ":""}${edmHome?"Home game":"Road game"}</span>${DEMO?`<span class="gb-demo">Demo mode</span>`:""}${live&&gb.ok?`<span class="gb-upd">Updated ${new Date(gb.ok).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})}</span>`:""}</div><div class="gb-main">${teamBlock(a,"away")}<div class="gb-mid">${mid}</div>${teamBlock(h,"home")}</div>${sog}${vsHtml(edmHome?a:h)}${foot}</div>`;
+  GB.innerHTML=`<div class="gb-goal" aria-hidden="true"><b>GOAL · OILERS</b></div><div class="gb-in"><div class="gb-top">${pill}<span class="gb-ctx">${kind==="final"&&new Date(g.startTimeUTC).toDateString()!==new Date().toDateString()?"Last night · ":""}${esc(venue)}${venue?" · ":""}${edmHome?"Home game":"Road game"}</span>${DEMO?`<span class="gb-demo">Demo mode</span>`:""}${live&&gb.ok?`<span class="gb-upd">Updated ${new Date(gb.ok).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})}</span>`:""}</div><div class="gb-main">${teamBlock(a,"away")}<div class="gb-mid">${mid}</div>${teamBlock(h,"home")}</div>${sog}${vsHtml(edmHome?a:h)}${foot}</div>`;
+  if(oldTop){const ng=GB.querySelector(".gb-goals");if(ng)ng.scrollTop=oldTop}
 }
 
 /* ---------- CAREER VS THE LEAGUE ---------- */
@@ -1096,6 +1105,16 @@ async function pollGame(){
   try{
     data=DEMO?mockScore(DEMO):await fetchLive(API_S,log);
     g=data?pickEdm(data):null;
+    // the scoreboard only lists today's games, so before noon also look at yesterday's to keep last night's final up
+    if(data&&!DEMO&&(!g||PRE_S.includes(g.gameState))&&new Date().getHours()<12){
+      const y=new Date();y.setDate(y.getDate()-1);
+      const ds=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+      if(!prevScore||prevScore.ds!==ds||Date.now()-prevScore.t>3e5){const pd=await fetchLive(urlsFor("score/"+ds),log);if(pd)prevScore={ds,t:Date.now(),data:pd}}
+      if(prevScore&&prevScore.ds===ds){
+        const seen=new Set((data.games||[]).map(x=>x.id));
+        g=pickEdm({...data,games:[...(data.games||[]),...(prevScore.data.games||[]).filter(x=>!seen.has(x.id))]})||g;
+      }
+    }
     if(!g&&!DEMO){const f=await nextFromSchedule(log);if(f){g=f;src="schedule feed (fallback)"}}
     if(data||g){gb.ok=Date.now();applyGame(g)}
   }catch(e){err=e&&e.message?e.message:String(e)}
