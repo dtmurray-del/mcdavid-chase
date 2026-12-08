@@ -267,6 +267,15 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .gb-dbg{margin:0 0 24px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.4);border:1px dashed var(--orange);font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#cfe6ff;white-space:pre-wrap;word-break:break-word}
 .gb{position:relative;margin:-10px 0 30px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,76,0,.55);background:radial-gradient(720px 260px at 50% -45%,rgba(255,76,0,.42),transparent 70%),linear-gradient(160deg,#0a3a7d 0,#062a5c 48%,#041E42 100%);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(255,76,0,.16),inset 0 1px 0 rgba(255,255,255,.14)}
 .gb[hidden]{display:none}
+.tn{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:6px 0 22px;padding:10px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));color:var(--text,#fff);text-decoration:none}
+.tn[hidden]{display:none}
+.tn .tn-p{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#2c4f86;color:#dbe8ff;white-space:nowrap}
+.tn.k-pre .tn-p{background:var(--orange);color:#2a1100}
+.tn.k-live .tn-p{background:#e24b4a;color:#fff}
+.tn .tn-m{font-weight:800;font-size:15px}
+.tn .tn-s{font-size:13px;color:var(--muted)}
+.tn .tn-s b{color:var(--orange);font-weight:800}
+@media(max-width:640px){.tn{padding:10px 14px}.tn .tn-m{font-size:14px}}
 .gb:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.03) 22px 23px)}
 .gb.is-live:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--orange),#fff,var(--orange),transparent);background-size:200% 100%;animation:gbsweep 2.4s linear infinite}
 @keyframes gbsweep{to{background-position:-200% 0}}
@@ -426,6 +435,7 @@ html{scroll-padding-top:62px}
 
 <nav class="xnav" id="xnav" aria-label="Sections"><a href="#s1"><i>01</i>The Chase</a><a href="#s2"><i>02</i>Analytics Lab</a><a href="#s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4"><i>04</i>Record Watch</a><a href="#s5"><i>05</i>The Fun Zone</a><a href="#s6"><i>06</i>Historical Greatness</a></nav>
 <div class="xm" id="xm"><button type="button" class="xm-btn" id="xmBtn" aria-expanded="false" aria-controls="xmPanel" aria-label="Open section menu"><span class="xm-cur"><i id="xmNum">01</i><b id="xmName">The Chase</b></span><span class="xm-ico" aria-hidden="true"><u></u><u></u><u></u></span></button><div class="xm-panel" id="xmPanel" hidden><a href="#s1" data-s="s1"><i>01</i>The Chase</a><a href="#s2" data-s="s2"><i>02</i>Analytics Lab</a><a href="#s3" data-s="s3"><i>03</i>McDavid vs. Gretzky</a><a href="#s4" data-s="s4"><i>04</i>Record Watch</a><a href="#s5" data-s="s5"><i>05</i>The Fun Zone</a><a href="#s6" data-s="s6"><i>06</i>Historical Greatness</a><a href="#" data-top class="xm-top"><i>↑</i>Back to top</a></div></div>
+<a id="tonight" class="tn" href="#gameBanner" hidden aria-live="polite"></a>
 <section id="gameBanner" class="gb" hidden aria-label="Edmonton Oilers game"></section>
 <pre id="gbDebug" class="gb-dbg" hidden></pre>
 
@@ -1132,6 +1142,41 @@ async function pollGame(){
   const cur=gb.game,soon=cur&&PRE_S.includes(cur.gameState)&&new Date(cur.startTimeUTC)-Date.now()<45*6e4;
   gbTimer=setTimeout(pollGame,DEMO?3000:(cur&&LIVE_S.includes(cur.gameState))||soon?15000:60000); // always reschedules, even after an error
 }
+/* "Tonight" strip: one line that always says what is going on with McDavid and Gretzky's pace */
+const TN=$("tonight");let tnLast="";
+function renderTonight(){
+  const g=gb.game,gp=games.length;
+  let pace="";
+  if(gp&&gActual&&gp<=gGames.length&&gGames[gp-1]&&games[gp-1]){
+    const d=games[gp-1].total-gGames[gp-1].total;
+    pace=d>0?`<b>+${d} pt${d>1?"s":""}</b> on Gretzky's pace after ${gp} games`:d<0?`<b>${-d} pt${d<-1?"s":""}</b> behind Gretzky's pace after ${gp} games`:`level with Gretzky's pace after ${gp} games`;
+  }
+  let k="",pill="",main="",sub=pace;
+  if(g){
+    const st=g.gameState,live=LIVE_S.includes(st),pre=PRE_S.includes(st),a=g.awayTeam||{},h=g.homeTeam||{},edmHome=h.abbrev===TEAM,opp=edmHome?a.abbrev:h.abbrev;
+    const eS=num(edmHome?h.score:a.score),oS=num(edmHome?a.score:h.score),m=mcdTonight(g);
+    const mline=`${m.G}G ${m.A}A`;
+    if(live){
+      const d=g.periodDescriptor||{},c=g.clock||{};
+      k="live";pill="Live";main=`EDM ${eS}, ${esc(opp)} ${oS} · ${periodLabel(d,g.period)==="SO"?"shootout":c.inIntermission?"intermission":periodLabel(d,g.period).toLowerCase()+" period"}`;
+      sub=`McDavid tonight: <b>${mline}</b>`;
+    }else if(pre){
+      const t=new Date(g.startTimeUTC),today=t.toDateString()===new Date().toDateString();
+      const when=today?t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):t.toLocaleDateString([],{weekday:"short"})+" "+t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+      k="pre";pill=today?"Tonight":"Next up";main=`${when} ${edmHome?"vs":"@"} ${esc(opp)}`;
+      if(today&&t-Date.now()>0&&t-Date.now()<12*36e5)sub=`Starts in ${fmtDur(t-Date.now()).replace(/ \d+s$/,"")}${pace?" · "+pace:""}`;
+    }else{
+      const ago=new Date(g.startTimeUTC).toDateString()!==new Date().toDateString();
+      k="fin";pill=ago?"Last night":"Final";main=`EDM ${eS}, ${esc(opp)} ${oS}`;
+      const P=m.P;sub=`McDavid had <b>${P} point${P===1?"":"s"}</b> (${mline})${gp?` · now ${games[gp-1].total} in ${gp} GP`:""}${pace?" · "+pace:""}`;
+    }
+  }else if(pace){k="fin";pill="Pace";main="McDavid vs. Gretzky";}
+  const html=main||sub?`<span class="tn-p">${pill}</span><span class="tn-m">${main}</span><span class="tn-s">${sub}</span>`:"";
+  const sig=k+"|"+html;
+  if(sig===tnLast)return;tnLast=sig;
+  TN.hidden=!html;TN.className="tn k-"+k;TN.innerHTML=html;
+}
+setInterval(renderTonight,1000);renderTonight();
 setInterval(()=>{const el=GB.querySelector("[data-start]");if(el)el.textContent=countdownTxt(el.dataset.start)},1000);
 
 /* demo data in the same shape as the NHL score feed (fictional players, except McDavid) */
@@ -1167,7 +1212,28 @@ const cv=$("chart");
 cv.addEventListener("mousemove",chartHover);cv.addEventListener("mouseleave",chartLeave);
 cv.addEventListener("touchstart",chartHover,{passive:true});cv.addEventListener("touchmove",chartHover,{passive:true});cv.addEventListener("touchend",chartLeave);
 window.addEventListener("resize",drawChart);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();pollGame()}});
+/* Wake-up: when a saved/background tab is brought back (tab switch, phone unlocked, restored from the back-forward cache, network back),
+   pull fresh data right away instead of waiting for the next timer, and reload the whole page if a new version of the site was published. */
+(()=>{
+  let lastWake=Date.now(),hiddenAt=0,etag=null,busy=false;
+  const getTag=async()=>{try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});return r.headers.get("etag")||r.headers.get("last-modified")}catch(e){return null}};
+  getTag().then(t=>{etag=t});
+  async function wake(force){
+    if(busy||(!force&&Date.now()-lastWake<15000))return;
+    busy=true;lastWake=Date.now();
+    try{
+      const t=await getTag();
+      if(etag&&t&&t!==etag){location.reload();return}
+      if(t&&!etag)etag=t;
+    }finally{busy=false}
+    load();loadVs();pollGame();
+    window.dispatchEvent(new Event("chase:wake"));
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else wake(Date.now()-hiddenAt>60000)});
+  window.addEventListener("pageshow",e=>{if(e.persisted)wake(true)});
+  window.addEventListener("focus",()=>wake(false));
+  window.addEventListener("online",()=>wake(true));
+})();
 setInterval(()=>{if(!document.hidden)load()},300000);
 load();
 pollGame();
@@ -1768,7 +1834,7 @@ function init(){
   document.addEventListener("pointerdown",e=>{if(!e.composedPath().some(n=>ROOTS.includes(n)))$$(".tipbox.on").forEach(t=>t.classList.remove("on"))});
   if(ST.sample){const s=buildSample();ST.mc=s.mc;ST.wg=s.wg;ST.wgOK=true;ST.tgOK=true;ST.ready=true;const n=$("#xnote");if(n)n.innerHTML='<div class="notice">SAMPLE DATA (?sample in the address). Every number in the new sections is generated for testing. Remove ?sample to see the real thing.</div>'}
   pbpLoadCache();renderAll();
-  if(!ST.sample){loadAll();setInterval(()=>{if(!document.hidden)loadAll()},300000);const rb=document.getElementById("refresh");if(rb)rb.addEventListener("click",loadAll);
+  if(!ST.sample){window.addEventListener("chase:wake",loadAll);loadAll();setInterval(()=>{if(!document.hidden)loadAll()},300000);const rb=document.getElementById("refresh");if(rb)rb.addEventListener("click",loadAll);
     let k0=0;setInterval(()=>{const k=Object.keys(gb.done).length;if(k!==k0){k0=k;setTimeout(loadAll,45000);setTimeout(loadAll,200000)}},30000)}
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderAll,160)});
   // section nav: highlight the chapter you are in
