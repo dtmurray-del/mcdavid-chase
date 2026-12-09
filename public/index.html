@@ -267,15 +267,21 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .gb-dbg{margin:0 0 24px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.4);border:1px dashed var(--orange);font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#cfe6ff;white-space:pre-wrap;word-break:break-word}
 .gb{position:relative;margin:-10px 0 30px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,76,0,.55);background:radial-gradient(720px 260px at 50% -45%,rgba(255,76,0,.42),transparent 70%),linear-gradient(160deg,#0a3a7d 0,#062a5c 48%,#041E42 100%);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(255,76,0,.16),inset 0 1px 0 rgba(255,255,255,.14)}
 .gb[hidden]{display:none}
-.tn{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:6px 0 22px;padding:10px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));color:var(--text,#fff);text-decoration:none}
+.tn{position:sticky;top:var(--tnTop,46px);z-index:39;display:flex;align-items:center;gap:8px;margin:-18px -22px 16px;padding:0 22px;height:34px;overflow:hidden;white-space:nowrap;background:rgba(2,15,35,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);color:var(--muted);font-size:12.5px;text-decoration:none}
 .tn[hidden]{display:none}
-.tn .tn-p{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#2c4f86;color:#dbe8ff;white-space:nowrap}
-.tn.k-pre .tn-p{background:var(--orange);color:#2a1100}
-.tn.k-live .tn-p{background:#e24b4a;color:#fff}
-.tn .tn-m{font-weight:800;font-size:15px}
-.tn .tn-s{font-size:13px;color:var(--muted)}
-.tn .tn-s b{color:var(--orange);font-weight:800}
-@media(max-width:640px){.tn{padding:10px 14px}.tn .tn-m{font-size:14px}}
+.tn .tn-d{flex:none;width:7px;height:7px;border-radius:50%;background:#5b7bb0}
+.tn.k-pre .tn-d{background:var(--orange)}
+.tn.k-live .tn-d{background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.6);animation:tnp 1.6s infinite}
+@keyframes tnp{70%{box-shadow:0 0 0 7px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+.tn .tn-p{flex:none;font:800 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#9fb6d9}
+.tn.k-pre .tn-p{color:var(--orange)}.tn.k-live .tn-p{color:#ff7373}
+.tn .tn-m{flex:none;color:#fff;font-weight:700}
+.tn .tn-s{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tn .tn-s b{color:var(--orange);font-weight:700}
+#gameBanner{scroll-margin-top:96px}
+@media(max-width:640px){.tn .tn-g{display:none}}
+@media(max-width:1100px){.tn{margin:-14px -14px 14px;padding:0 14px;font-size:12px;gap:7px}}
+@media(prefers-reduced-motion:reduce){.tn.k-live .tn-d{animation:none}}
 .gb:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.03) 22px 23px)}
 .gb.is-live:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--orange),#fff,var(--orange),transparent);background-size:200% 100%;animation:gbsweep 2.4s linear infinite}
 @keyframes gbsweep{to{background-position:-200% 0}}
@@ -797,8 +803,8 @@ async function load(){
   gActual=gGames.length>=40&&gGames.reduce((s,x)=>s+x.points,0)>150; // sanity check: looks like a real 85-86 log
   if(m){
     render(m.data);
-    if(m.live){setStatus("","Live NHL feed · updated "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));$("updated").textContent="Last updated "+new Date().toLocaleString()}
-    else{setStatus("stale","Showing saved data");$("updated").textContent="Saved copy from "+new Date(m.t).toLocaleString();
+    if(m.live){setStatus("","Live NHL feed · updated "+fmtTime(Date.now()));$("updated").textContent="Last updated "+new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+fmtTime(Date.now())}
+    else{setStatus("stale","Showing saved data");$("updated").textContent="Saved copy from "+new Date(m.t).toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+fmtTime(m.t);
       $("error").style.display="block";$("error").textContent="The live NHL feed didn't respond, so this is the last saved copy. It will retry automatically."}
   }else{
     games=[];gActual=gActual;render({});
@@ -860,7 +866,8 @@ const QS=new URLSearchParams(location.search),DEMO=QS.get("demo"),DEMO_T0=Date.n
 const LIVE_S=["LIVE","CRIT"],PRE_S=["FUT","PRE"],FIN_S=["FINAL","OFF"];
 const tn=o=>o==null?"":typeof o==="object"?(o.default||""):String(o);
 const ord=n=>["","1ST","2ND","3RD"][n]||(n?n+"TH":"");
-const clockTxt=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const fmtTime=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}); // always 12-hour (8:00 PM), whatever the device locale
+const clockTxt=fmtTime;
 const gb={id:null,edm:null,pts:null,state:null,game:null,goalUntil:0,mcdUntil:0,done:{},ok:0};
 let gbTimer,prevScore=null;
 
@@ -1019,7 +1026,7 @@ function renderBanner(){
   const venue=tn(g.venue);
   const oldGl=GB.querySelector(".gb-goals"),oldTop=oldGl?oldGl.scrollTop:0;
   GB.className=`gb is-${kind}${Date.now()<gb.goalUntil?" goal":""}`;GB.hidden=false;
-  GB.innerHTML=`<div class="gb-goal" aria-hidden="true"><b>GOAL · OILERS</b></div><div class="gb-in"><div class="gb-top">${pill}<span class="gb-ctx">${kind==="final"&&new Date(g.startTimeUTC).toDateString()!==new Date().toDateString()?"Last night · ":""}${esc(venue)}${venue?" · ":""}${edmHome?"Home game":"Road game"}</span>${DEMO?`<span class="gb-demo">Demo mode</span>`:""}${live&&gb.ok?`<span class="gb-upd">Updated ${new Date(gb.ok).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})}</span>`:""}</div><div class="gb-main">${teamBlock(a,"away")}<div class="gb-mid">${mid}</div>${teamBlock(h,"home")}</div>${sog}${vsHtml(edmHome?a:h)}${foot}</div>`;
+  GB.innerHTML=`<div class="gb-goal" aria-hidden="true"><b>GOAL · OILERS</b></div><div class="gb-in"><div class="gb-top">${pill}<span class="gb-ctx">${kind==="final"&&new Date(g.startTimeUTC).toDateString()!==new Date().toDateString()?"Last night · ":""}${esc(venue)}${venue?" · ":""}${edmHome?"Home game":"Road game"}</span>${DEMO?`<span class="gb-demo">Demo mode</span>`:""}${live&&gb.ok?`<span class="gb-upd">Updated ${new Date(gb.ok).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true})}</span>`:""}</div><div class="gb-main">${teamBlock(a,"away")}<div class="gb-mid">${mid}</div>${teamBlock(h,"home")}</div>${sog}${vsHtml(edmHome?a:h)}${foot}</div>`;
   if(oldTop){const ng=GB.querySelector(".gb-goals");if(ng)ng.scrollTop=oldTop}
 }
 
@@ -1149,7 +1156,8 @@ function renderTonight(){
   let pace="";
   if(gp&&gActual&&gp<=gGames.length&&gGames[gp-1]&&games[gp-1]){
     const d=games[gp-1].total-gGames[gp-1].total;
-    pace=d>0?`<b>+${d} pt${d>1?"s":""}</b> on Gretzky's pace after ${gp} games`:d<0?`<b>${-d} pt${d<-1?"s":""}</b> behind Gretzky's pace after ${gp} games`:`level with Gretzky's pace after ${gp} games`;
+    pace=d>0?`<b>${d} pt${d>1?"s":""}</b> ahead of <span class="tn-g">Gretzky's </span> pace`:d<0?`<b>${-d} pt${d<-1?"s":""}</b> behind <span class="tn-g">Gretzky's </span> pace`:`level with <span class="tn-g">Gretzky's </span> pace`;
+    TN.title=`After ${gp} games: McDavid ${games[gp-1].total}, Gretzky ${gGames[gp-1].total} (1985–86)`;
   }
   let k="",pill="",main="",sub=pace;
   if(g){
@@ -1159,24 +1167,26 @@ function renderTonight(){
     if(live){
       const d=g.periodDescriptor||{},c=g.clock||{};
       k="live";pill="Live";main=`EDM ${eS}, ${esc(opp)} ${oS} · ${periodLabel(d,g.period)==="SO"?"shootout":c.inIntermission?"intermission":periodLabel(d,g.period).toLowerCase()+" period"}`;
-      sub=`McDavid tonight: <b>${mline}</b>`;
+      sub=`McDavid <b>${mline}</b>`;
     }else if(pre){
       const t=new Date(g.startTimeUTC),today=t.toDateString()===new Date().toDateString();
-      const when=today?t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):t.toLocaleDateString([],{weekday:"short"})+" "+t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+      const when=today?fmtTime(t):t.toLocaleDateString("en-US",{weekday:"short"})+" "+fmtTime(t);
       k="pre";pill=today?"Tonight":"Next up";main=`${when} ${edmHome?"vs":"@"} ${esc(opp)}`;
-      if(today&&t-Date.now()>0&&t-Date.now()<12*36e5)sub=`Starts in ${fmtDur(t-Date.now()).replace(/ \d+s$/,"")}${pace?" · "+pace:""}`;
+      if(today&&t-Date.now()>0&&t-Date.now()<12*36e5)sub=`in ${fmtDur(t-Date.now()).replace(/ \d+s$/,"")}${pace?" · "+pace:""}`;
     }else{
       const ago=new Date(g.startTimeUTC).toDateString()!==new Date().toDateString();
       k="fin";pill=ago?"Last night":"Final";main=`EDM ${eS}, ${esc(opp)} ${oS}`;
-      const P=m.P;sub=`McDavid had <b>${P} point${P===1?"":"s"}</b> (${mline})${gp?` · now ${games[gp-1].total} in ${gp} GP`:""}${pace?" · "+pace:""}`;
+      const P=m.P;sub=`McDavid <b>${P} pt${P===1?"":"s"}</b>${gp?` · ${games[gp-1].total} on the year`:""}${pace?" · "+pace:""}`;
     }
   }else if(pace){k="fin";pill="Pace";main="McDavid vs. Gretzky";}
-  const html=main||sub?`<span class="tn-p">${pill}</span><span class="tn-m">${main}</span><span class="tn-s">${sub}</span>`:"";
+  const html=main||sub?`<i class="tn-d"></i><span class="tn-p">${pill}</span><span class="tn-m">${main}</span><span class="tn-s">${sub}</span>`:"";
   const sig=k+"|"+html;
   if(sig===tnLast)return;tnLast=sig;
   TN.hidden=!html;TN.className="tn k-"+k;TN.innerHTML=html;
 }
 setInterval(renderTonight,1000);renderTonight();
+function tnPos(){const n=[$("xnav"),$("xm")].find(e=>e&&e.offsetHeight>0);if(n)document.documentElement.style.setProperty("--tnTop",(n.offsetHeight-6)+"px")}
+addEventListener("resize",tnPos);addEventListener("load",tnPos);setTimeout(tnPos,300);setTimeout(tnPos,1500);
 setInterval(()=>{const el=GB.querySelector("[data-start]");if(el)el.textContent=countdownTxt(el.dataset.start)},1000);
 
 /* demo data in the same shape as the NHL score feed (fictional players, except McDavid) */
